@@ -1,65 +1,165 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { DialogHeader } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@radix-ui/react-dialog";
+import { ChangeEvent, useEffect, useState } from "react";
+type Todo = {
+  id: string;
+  todo: string;
+};
+const Page = () => {
+  const [input, setInput] = useState("");
+  const [alltodo, setAlltodo] = useState<Todo[]>([]);
+  const [editedInput, seteditedInput] = useState("");
+  const handleValue = (e: ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setInput(value);
+  };
+
+  const createTodo = async () => {
+    await fetch("/api/user", {
+      method: "POST",
+
+      body: JSON.stringify({
+        todo: input,
+      }),
+    });
+    getTodo();
+  };
+  const getTodo = async () => {
+    const alltodos = await fetch("/api/user", {
+      method: "GET",
+    });
+    const response = await alltodos.json();
+    setAlltodo(response);
+  };
+  useEffect(() => {
+    getTodo();
+  }, []);
+  console.log(alltodo);
+  const deleteTodo = async (todoid: string) => {
+    const res = await fetch("/api/user", {
+      method: "DELETE",
+      body: JSON.stringify({
+        id: todoid,
+      }),
+    });
+    if (res.ok) {
+      console.log("deleted");
+    }
+    getTodo();
+  };
+  const editTodo = async (todoid: string) => {
+    await fetch("/api/user", {
+      method: "PUT",
+      body: JSON.stringify({
+        todo: editedInput,
+        id: todoid,
+      }),
+    });
+    getTodo();
+  };
+  const handleEditValue = (e: ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    seteditedInput(value);
+  };
+  const deleteAllTask = async () => {
+    await fetch("/api/deleteAlltask", {
+      method: "DELETE",
+    });
+    getTodo();
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#0a0014] p-6 text-white relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-pink-600/30 via-fuchsia-700/30 to-purple-800/30 blur-3xl opacity-70 animate-pulse"></div>
+
+      <div className="relative bg-[#1a001f]/80 backdrop-blur-xl border border-pink-500/40 rounded-2xl shadow-[0_0_30px_#ff007f] p-8 w-full max-w-md z-10">
+        <h1 className="text-4xl font-extrabold text-pink-400 mb-6 text-center tracking-widest drop-shadow-[0_0_10px_#ff00ff]">
+          ⚡ KAJUSI TODO ⚡
+        </h1>
+
+        <div className="flex gap-3 mb-6">
+          <input
+            placeholder="Enter your next mission..."
+            onChange={(e) => handleValue(e)}
+            name="todo"
+            className="flex-1 p-3 rounded-lg border border-pink-500/50 bg-[#2b0030] text-pink-200 placeholder-pink-400/70 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:shadow-[0_0_15px_#ff00ff]"
+          />
+          <button
+            onClick={createTodo}
+            disabled={input.length === 0}
+            className={`px-4 py-2 rounded-lg font-semibold uppercase tracking-wide transition-all duration-300 ${
+              input.length === 0
+                ? "bg-gray-600 cursor-not-allowed text-gray-300"
+                : "bg-pink-600 hover:bg-pink-700 text-white shadow-[0_0_15px_#ff00ff] hover:shadow-[0_0_25px_#ff00ff]"
+            }`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            New
+          </button>
         </div>
-      </main>
+
+        <div className="space-y-3 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-pink-500 scrollbar-track-[#1a001f]">
+          {alltodo.map((task, index) => (
+            <div
+              key={index}
+              className="flex justify-between items-center bg-[#2b0030]/80 p-3 rounded-lg border border-pink-700/30 hover:border-pink-500 hover:shadow-[0_0_15px_#ff00ff] transition-all"
+            >
+              <span className="text-pink-200">{task.todo}</span>
+              <Dialog>
+                <DialogTrigger>
+                  <button className="bg-gradient-to-r from-green-600 to-pink-700 hover:from-pink-600 hover:to-green-700 px-3 py-1 rounded-md text-sm font-semibold shadow-[0_0_10px_#ff007f] hover:shadow-[0_0_20px_#ff007f]">
+                    edit
+                  </button>
+                </DialogTrigger>
+                <DialogContent>
+                  <input
+                    placeholder="change your task name"
+                    onChange={(e) => {
+                      handleEditValue(e);
+                    }}
+                  />
+                  <button
+                    onClick={() => {
+                      editTodo(task.id);
+                    }}
+                  >
+                    Submit
+                  </button>
+                </DialogContent>
+              </Dialog>
+
+              <button
+                className="bg-gradient-to-r from-red-600 to-pink-700 hover:from-pink-600 hover:to-red-700 px-3 py-1 rounded-md text-sm font-semibold shadow-[0_0_10px_#ff007f] hover:shadow-[0_0_20px_#ff007f]"
+                onClick={() => deleteTodo(task.id)}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 text-center">
+          <button
+            onClick={deleteAllTask}
+            disabled={alltodo.length === 0}
+            className={`px-6 py-2 rounded-lg font-bold tracking-wider transition-all duration-300 ${
+              alltodo.length === 0
+                ? "bg-gray-600 cursor-not-allowed text-gray-300"
+                : "bg-pink-700 hover:bg-pink-800 shadow-[0_0_20px_#ff00ff] hover:shadow-[0_0_30px_#ff00ff]"
+            }`}
+          >
+            Delete All
+          </button>
+        </div>
+      </div>
     </div>
   );
-}
+};
+export default Page;
